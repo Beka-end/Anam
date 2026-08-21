@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeAgent — AI-сотрудник с лицом для вашего сайта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#E9EAE4;--paper-2:#F4F5F0;--ink:#10201F;--panel:#16292A;--panel-2:#1E3839;
+  --amber:#E4A02C;--tally:#D8452B;--muted:#6B7A78;--line:rgba(16,32,31,.16)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:'IBM Plex Sans',system-ui,sans-serif;line-height:1.55;font-size:16px}
+h1,h2,h3{font-family:'Unbounded',sans-serif;font-weight:800;letter-spacing:-.025em;margin:0;line-height:1.08}
+h1{font-size:clamp(34px,5.6vw,64px)}
+h2{font-size:clamp(24px,3.4vw,38px)}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.mono{font-family:'JetBrains Mono',monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+.eyebrow{font-family:'JetBrains Mono';font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:16px}
+
+/* nav */
+nav{display:flex;align-items:center;gap:16px;padding:16px 0;flex-wrap:wrap}
+.logo{font-family:'Unbounded';font-weight:800;font-size:20px}
+.logo span{color:var(--amber)}
+nav .sp{flex:1}
+.btn{display:inline-block;background:var(--ink);color:var(--paper-2);text-decoration:none;
+  padding:12px 22px;border-radius:99px;font-weight:600;font-size:15px;border:none;cursor:pointer;
+  font-family:inherit;transition:.15s}
+.btn:hover{background:var(--panel-2)}
+.btn.amber{background:var(--amber);color:#221704}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+
+/* hero */
+.hero{padding:36px 0 60px;display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:32px}}
+.hero p.lead{font-size:18px;color:#3A4B49;margin-top:20px;max-width:44ch}
+.hero-cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.underline{text-decoration:underline;text-decoration-color:var(--amber);text-decoration-thickness:5px;
+  text-underline-offset:6px}
+
+/* stage — фирменный элемент: пульт эфира */
+.stage{background:var(--panel);border-radius:18px;padding:18px}
+.stage-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.av{width:56px;height:56px;border-radius:50%;background:linear-gradient(150deg,#3E6362,#25403F);
+  flex:none;border:2px solid #2E4C4D;animation:breathe 3.4s ease-in-out infinite;
+  display:grid;place-items:center;font-family:'Unbounded';color:#8FB3AF;font-size:20px}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.stage-name{color:#EDF2F0;font-weight:600}
+.stage-sub{color:#7EA09E;font-size:12px;font-family:'JetBrains Mono'}
+.tally{margin-left:auto;display:flex;align-items:center;gap:7px;font-family:'JetBrains Mono';
+  font-size:10px;letter-spacing:.14em;color:var(--tally)}
+.led{width:9px;height:9px;border-radius:50%;background:var(--tally);
+  box-shadow:0 0 10px var(--tally);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.line{background:#28494A;color:#E7EFEC;border-radius:12px;border-bottom-left-radius:3px;
+  padding:10px 13px;font-size:14px;margin-bottom:8px;max-width:88%}
+.line.me{background:var(--amber);color:#221704;margin-left:auto;border-radius:12px;
+  border-bottom-right-radius:3px;max-width:70%}
+.stage-foot{display:flex;justify-content:space-between;font-family:'JetBrains Mono';font-size:11px;
+  color:#6E8A8A;border-top:1px solid rgba(255,255,255,.08);padding-top:11px;margin-top:12px}
+.log{max-height:230px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.line.wait{color:#7EA09E;font-family:'JetBrains Mono';font-size:12px;background:none;padding:4px 0}
+.line.err{background:#4A2320;color:#FFD9D3;font-size:13px}
+.ask{display:flex;gap:8px;margin-top:12px}
+.ask input{flex:1;background:#0F2425;border:1px solid #2A4647;color:#E7EFEC;border-radius:9px;
+  padding:10px 12px;font-family:inherit;font-size:14px}
+.ask input::placeholder{color:#5E7C7C}
+.ask input:focus{outline:2px solid var(--amber);outline-offset:1px}
+.ask button{background:var(--amber);border:none;border-radius:9px;padding:0 16px;font-weight:700;
+  cursor:pointer;color:#221704;font-family:inherit;font-size:16px}
+.ask button:disabled{opacity:.45;cursor:not-allowed}
+.lead{max-width:420px;margin:26px auto 0;display:flex;gap:9px;flex-wrap:wrap}
+.lead input{flex:1;min-width:200px;padding:13px 15px;border:1px solid var(--line);border-radius:99px;
+  font-family:inherit;font-size:15px;background:#fff;color:var(--ink)}
+.lead-ok{color:#1E7A4B;font-weight:600;margin-top:14px;display:none}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:28px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.stepc{background:var(--paper-2);padding:24px}
+.stepc .n{font-family:'JetBrains Mono';color:var(--amber);font-weight:700;font-size:12px;
+  letter-spacing:.1em;margin-bottom:12px}
+.stepc h3{margin-bottom:8px}
+.stepc p{font-size:14.5px;color:#41524F}
+
+/* connectors */
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.chip{border:1px solid var(--line);background:var(--paper-2);border-radius:99px;
+  padding:8px 15px;font-size:14px}
+.chip.soon{color:var(--muted);border-style:dashed}
+
+/* minute block */
+.minute{background:var(--panel);color:#DCE7E4;border-radius:18px;padding:34px;
+  display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+@media(max-width:760px){.minute{grid-template-columns:1fr;padding:24px}}
+.minute h2{color:#F2F5F2}
+.minute p{color:#9CBAB6;font-size:15px;margin-top:14px}
+.mbars{display:flex;flex-direction:column;gap:12px}
+.mrow{display:flex;align-items:center;gap:12px;font-size:13.5px}
+.mrow .bar{height:10px;border-radius:5px;background:var(--amber)}
+.mrow .lbl{width:120px;color:#9CBAB6;font-family:'JetBrains Mono';font-size:11px}
+
+/* pricing */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+@media(max-width:860px){.plans{grid-template-columns:1fr}}
+.plan{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:24px;
+  display:flex;flex-direction:column}
+.plan.pick{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.plan .tag{font-family:'JetBrains Mono';font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:10px}
+.plan.pick .tag{color:var(--amber)}
+.price{font-family:'Unbounded';font-size:31px;font-weight:800;margin:4px 0 2px}
+.per{color:var(--muted);font-size:13px;margin-bottom:18px}
+.plan ul{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:9px;
+  font-size:14.5px;flex:1}
+.plan li::before{content:"—";color:var(--amber);margin-right:8px;font-weight:700}
+.byo{margin-top:20px;border:1px dashed var(--line);border-radius:14px;padding:18px 22px;
+  display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--paper-2)}
+.byo b{font-family:'Unbounded';font-size:19px;color:var(--amber)}
+
+/* faq */
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{cursor:pointer;font-weight:600;font-size:16.5px;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--amber);font-family:'JetBrains Mono';font-weight:700}
+details[open] summary::after{content:"–"}
+details p{margin-top:11px;color:#41524F;font-size:15px;max-width:70ch}
+
+footer{background:var(--panel);color:#8FAFAB;padding:40px 0;font-size:13.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <div class="logo">We<span>Agent</span></div>
+    <div class="sp"></div>
+    <a href="#price" class="btn ghost">Тарифы</a>
+    <a href="#start" class="btn amber">Собрать агента</a>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">AI-сотрудник для сайта · Казахстан</div>
+      <h1>Загрузите фото.<br>Через час оно <span class="underline">отвечает</span> клиентам.</h1>
+      <p class="lead">Живой аватар говорит с посетителями вашего сайта голосом и по вашим документам —
+        прайсам, договорам, инструкциям. Не выдумывает: чего нет в файлах, того не скажет.</p>
+      <div class="hero-cta">
+        <a href="#start" class="btn amber">Собрать агента за 15 минут</a>
+        <a href="#price" class="btn ghost">Сколько это стоит</a>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="stage-top">
+        <div class="av">А</div>
+        <div>
+          <div class="stage-name">Айгерим</div>
+          <div class="stage-sub">отдел продаж · knowledge: 34 файла</div>
+        </div>
+        <div class="tally"><span class="led"></span>ЭФИР</div>
+      </div>
+      <video id="face" playsinline autoplay
+             style="display:none;width:100%;border-radius:12px;background:#0F2425;margin-bottom:10px"></video>
+      <div class="log" id="log">
+        <div class="line">Здравствуйте. Я и есть такой агент — только меня научили рассказывать
+          про саму платформу. Спросите текстом или нажмите «Позвать лицо» и говорите вслух.</div>
+      </div>
+      <div class="ask">
+        <input id="q" placeholder="Сколько стоит и что входит?" autocomplete="off"
+               aria-label="Вопрос агенту">
+        <button id="send" aria-label="Отправить">→</button>
+        <button id="face-btn" style="background:#2A4647;color:#E7EFEC;font-size:13px;padding:0 12px">Позвать лицо</button>
+      </div>
+      <div class="stage-foot"><span id="foot-l">живой агент, не запись</span><span id="foot-r">источник: наша база знаний</span></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">как это собирается</div>
+    <h2>Три шага, ни одного программиста</h2>
+    <div class="steps">
+      <div class="stepc">
+        <div class="n">ШАГ 1</div>
+        <h3>Фото и характер</h3>
+        <p>Одно фото анфас — своё, сотрудника или сгенерированное. Пишете, кто он и как разговаривает:
+          строго, дружелюбно, на казахском или на двух языках.</p>
+      </div>
+      <div class="stepc">
+        <div class="n">ШАГ 2</div>
+        <h3>Ваши документы</h3>
+        <p>Кидаете прайсы, каталоги, регламенты, переписку — Excel, PDF, Word, презентации.
+          Агент отвечает строго по ним и показывает, из какого файла взял ответ.</p>
+      </div>
+      <div class="stepc">
+        <div class="n">ШАГ 3</div>
+        <h3>Строка на сайт</h3>
+        <p>Копируете одну строку кода в свой сайт — на Tilda, WordPress, 1С-Битрикс или самописный.
+          Аватар появляется в углу. Всё, он работает.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">что он умеет подключать</div>
+    <h2>Знания и руки</h2>
+    <div class="chips">
+      <span class="chip">Excel и Google Таблицы</span>
+      <span class="chip">PDF и Word</span>
+      <span class="chip">Презентации</span>
+      <span class="chip">Google Диск</span>
+      <span class="chip">Страницы вашего сайта</span>
+      <span class="chip soon">Битрикс24 · скоро</span>
+      <span class="chip soon">amoCRM · скоро</span>
+      <span class="chip soon">WhatsApp · скоро</span>
+      <span class="chip soon">1С · скоро</span>
+    </div>
+    <p style="margin-top:20px;color:#41524F;max-width:62ch">
+      Обновили прайс в таблице — агент знает новые цены к следующему разговору.
+      Ничего заново загружать не нужно.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="minute">
+      <div>
+        <div class="eyebrow" style="color:#7EA09E">честно про счёт</div>
+        <h2>Вы платите за минуты эфира</h2>
+        <p>Живое лицо — это видеопоток, он стоит денег каждую секунду, пока горит.
+          Поэтому у нас аватар включается, когда посетитель сам его позвал,
+          и гаснет через 30 секунд молчания. Текстовый чат при этом работает всегда и минут не тратит.</p>
+        <p>Никакой платы за «количество диалогов» и сюрпризов в конце месяца:
+          в личном кабинете виден счётчик минут в реальном времени и потолок расходов,
+          который вы ставите сами.</p>
+      </div>
+      <div class="mbars">
+        <div class="mrow"><span class="lbl">текст</span><span class="bar" style="width:8%"></span><span>0 ₸/мин</span></div>
+        <div class="mrow"><span class="lbl">голос</span><span class="bar" style="width:22%"></span><span>~40 ₸/мин</span></div>
+        <div class="mrow"><span class="lbl">живое лицо</span><span class="bar" style="width:76%"></span><span>~230 ₸/мин</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="price">
+  <div class="wrap">
+    <div class="eyebrow">тарифы</div>
+    <h2>Цены в тенге, без привязки к курсу</h2>
+    <div class="plans">
+      <div class="plan">
+        <div class="tag">Старт</div>
+        <div class="price">49 000 ₸</div>
+        <div class="per">в месяц</div>
+        <ul>
+          <li>1 агент</li>
+          <li>200 минут живого лица</li>
+          <li>Безлимитный текстовый чат</li>
+          <li>База знаний до 50 МБ</li>
+          <li>Наша модель, ключи не нужны</li>
+          <li>Значок WeAgent в виджете</li>
+        </ul>
+        <a href="#start" class="btn ghost">Начать</a>
+      </div>
+
+      <div class="plan pick">
+        <div class="tag">Бизнес · берут чаще</div>
+        <div class="price">149 000 ₸</div>
+        <div class="per">в месяц</div>
+        <ul>
+          <li>3 агента</li>
+          <li>800 минут живого лица</li>
+          <li>База знаний до 1 ГБ</li>
+          <li>Google Диск и синхронизация таблиц</li>
+          <li>Свой домен, без нашего значка</li>
+          <li>Отчёт: о чём спрашивают клиенты</li>
+          <li>Сверх пакета — 220 ₸/мин</li>
+        </ul>
+        <a href="#start" class="btn">Взять Бизнес</a>
+      </div>
+
+      <div class="plan">
+        <div class="tag">Компания</div>
+        <div class="price">от 490 000 ₸</div>
+        <div class="per">в месяц, по договору</div>
+        <ul>
+          <li>Агентов сколько нужно</li>
+          <li>Хранение данных в Казахстане</li>
+          <li>Интеграция с вашей CRM и 1С</li>
+          <li>Обучение сотрудников</li>
+          <li>Договор, счёт, закрывающие</li>
+          <li>Ответственный менеджер</li>
+        </ul>
+        <a href="#start" class="btn ghost">Обсудить</a>
+      </div>
+    </div>
+
+    <div class="byo">
+      <b>−20%</b>
+      <div style="flex:1;min-width:260px">
+        <strong>Свои модели — дешевле подписка.</strong>
+        Есть свой ключ OpenAI, Anthropic или Google? Подключите — платите провайдеру напрямую,
+        а нам только за платформу и минуты лица. Ключ шифруется, мы его не видим.
+      </div>
+      <a href="#start" class="btn ghost">Подключить ключ</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="eyebrow">частые вопросы</div>
+    <h2>Что обычно спрашивают</h2>
+    <details open><summary>Он не начнёт выдумывать цены?</summary>
+      <p>Агент отвечает только тем, что нашёл в ваших файлах, и подписывает источник.
+        Если данных нет — говорит об этом и предлагает передать вопрос менеджеру.
+        Все диалоги сохраняются, вы их читаете и правите поведение.</p></details>
+    <details><summary>Можно фото нашего сотрудника?</summary>
+      <p>Да, с его письменного согласия — мы запрашиваем его при загрузке. Можно и лицо,
+        которого не существует: сгенерируем нейтрального оператора под ваш бренд.</p></details>
+    <details><summary>Говорит по-казахски?</summary>
+      <p>Да, и переключается на язык посетителя сам: казахский, русский, английский.</p></details>
+    <details><summary>Где хранятся наши документы?</summary>
+      <p>На тарифе «Компания» — на серверах в Казахстане. На остальных — в облаке ЕС,
+        с шифрованием и удалением по вашему запросу в любой момент.</p></details>
+    <details><summary>Сколько занимает запуск?</summary>
+      <p>Простой агент по прайсу — 15 минут. С интеграцией в CRM и обучением команды — до двух недель.</p></details>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap" style="text-align:center">
+    <h2>Соберите агента и поговорите с ним сегодня</h2>
+    <p style="color:#41524F;margin:16px auto 26px;max-width:52ch">
+      Первые 30 минут эфира — бесплатно, карта не нужна. Оставьте номер — соберём агента
+      по вашему прайсу и покажем в работе.</p>
+    <div class="lead">
+      <input id="phone" type="tel" placeholder="+7 700 000 00 00" aria-label="Ваш телефон">
+      <button class="btn amber" id="lead-btn" style="padding:13px 26px">Показать агента</button>
+    </div>
+    <div class="lead-ok" id="lead-ok">Записал. Свяжемся сегодня в WhatsApp.</div>
+  </div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+let history = [];
+
+function line(text, cls){
+  const d = document.createElement('div');
+  d.className = 'line ' + (cls || '');
+  d.textContent = text;
+  $('#log').appendChild(d);
+  $('#log').scrollTop = 1e6;
+  return d;
+}
+
+async function ask(){
+  const q = $('#q').value.trim(); if(!q) return;
+  $('#q').value = ''; $('#send').disabled = true;
+  line(q, 'me');
+  history.push({role:'user', content:q});
+  const wait = line('печатает…', 'wait');
+  try{
+    const r = await fetch('/api/ask', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({messages: history})
+    });
+    const data = await r.json();
+    wait.remove();
+    if(data.text){
+      line(data.text);
+      history.push({role:'assistant', content:data.text});
+    } else {
+      line(data.error || 'Пустой ответ. Попробуйте ещё раз.', 'err');
+    }
+  }catch(e){
+    wait.remove();
+    line('Связь с сервером пропала. Напишите нам в WhatsApp.', 'err');
+  }
+  $('#send').disabled = false;
+}
+$('#send').onclick = ask;
+$('#q').onkeydown = e => { if(e.key === 'Enter') ask(); };
+
+// Заявка уходит в WhatsApp: подставьте свой номер в формате 77000000000
+const WHATSAPP = '77000000000';
+$('#lead-btn').onclick = () => {
+  const p = $('#phone').value.trim();
+  if(p.length < 6){ $('#phone').focus(); return; }
+  $('#lead-ok').style.display = 'block';
+  window.open('https://wa.me/' + WHATSAPP + '?text=' +
+    encodeURIComponent('Здравствуйте! Хочу агента WeAgent. Мой номер: ' + p), '_blank');
+};
+</script>
+
+<script type="module">
+// Живое лицо через Anam. Токен берём с сервера, ключ в браузер не попадает.
+import { createClient } from "https://esm.sh/@anam-ai/js-sdk@latest";
+
+const face   = document.getElementById('face');
+const btn    = document.getElementById('face-btn');
+const footL  = document.getElementById('foot-l');
+const log    = document.getElementById('log');
+
+let client = null, started = 0, tick = null, idle = null;
+const CAP_MIN = 3;      // жёсткий потолок сессии, минут
+const IDLE_SEC = 30;    // гасим лицо после тишины
+
+function note(t){
+  const d = document.createElement('div');
+  d.className = 'line wait'; d.textContent = t;
+  log.appendChild(d); log.scrollTop = 1e6;
+}
+
+async function startFace(){
+  btn.disabled = true; btn.textContent = 'соединяю…';
+  try{
+    const r = await fetch('/api/avatar', {method:'POST'});
+    const { sessionToken, error } = await r.json();
+    if(!sessionToken) throw new Error(error || 'нет токена');
+
+    client = createClient(sessionToken);
+    face.style.display = 'block';
+    await client.streamToVideoElement('face');   // здесь браузер спросит микрофон
+
+    started = Date.now();
+    btn.disabled = false; btn.textContent = 'Отключить лицо';
+    tick = setInterval(() => {
+      const min = (Date.now() - started) / 60000;
+      footL.textContent = 'эфир ' + min.toFixed(1) + ' мин';
+      if(min >= CAP_MIN){ note('Демо-сессия — 3 минуты. Лицо выключено.'); stopFace(); }
+    }, 1000);
+    resetIdle();
+  }catch(e){
+    btn.disabled = false; btn.textContent = 'Позвать лицо';
+    note('Лицо не подключилось: ' + e.message + '. Текстом я отвечаю как обычно.');
+  }
+}
+
+function stopFace(){
+  clearInterval(tick); clearTimeout(idle);
+  try{ client && client.stopStreaming(); }catch(e){}
+  client = null;
+  face.style.display = 'none';
+  btn.textContent = 'Позвать лицо'; btn.disabled = false;
+  footL.textContent = 'живой агент, не запись';
+}
+
+// каждая минута стоит денег: тишина дольше 30 секунд гасит поток
+function resetIdle(){
+  clearTimeout(idle);
+  idle = setTimeout(() => {
+    if(client){ note('Тишина 30 секунд — гашу лицо, чтобы не тратить минуты.'); stopFace(); }
+  }, IDLE_SEC * 1000);
+}
+['click','keydown','touchstart'].forEach(ev =>
+  document.addEventListener(ev, () => { if(client) resetIdle(); }));
+
+btn.onclick = () => client ? stopFace() : startFace();
+window.addEventListener('beforeunload', stopFace);
+</script>
+
+<footer>
+  <div class="wrap">
+    <div><strong style="color:#DCE7E4">WeAgent</strong> · Алматы · weagent.kz</div>
+    <div>Оплата Kaspi, картой и по счёту для юрлиц</div>
+  </div>
+</footer>
+</body>
+</html>
